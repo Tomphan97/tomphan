@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2027 Half Marathon Tracker</title>
+<meta name="claude:search" content="Interactive world calendar of 100+ half marathons in 2027. Browse race cards with registration status badges, typical race-day temperatures, fees in MYR and EUR by region and month, shortlist favourites, pick your departure city to see rough return flight costs, and jump to each race's official page, photos and live flight search. Also known as a running trip planner or race bucket list.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f7f6f2;--card:#fff;--tx:#1c1c1a;--mu:#6b6b64;--bd:#e2e0d8;--ac:#d9480f;--wnb:#fdf0d5;--wn:#9a5b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#eeede8;--mu:#a3a29a;--bd:#363632;--ac:#ff8a4c;--wnb:#382a10;--wn:#f0b45a}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 12px}
+.warn{background:var(--wnb);color:var(--wn);border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.bar input,.bar select{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+.bar input[type=search]{flex:1;min-width:150px}
+.bar label{display:flex;align-items:center;gap:5px;font-size:14px}
+#cnt{color:var(--mu);font-size:13px;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.t{height:96px;position:relative;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 12px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.t .f{position:absolute;top:6px;left:10px;font-size:34px;line-height:1}.t b{font-size:17px}.t span{font-size:12px;opacity:.95}
+.st{position:absolute;top:6px;right:8px;background:rgba(0,0,0,.3);border:0;color:#fff;font-size:20px;border-radius:8px;cursor:pointer;padding:0 7px}
+.t.ph .sc{display:none}.sc{position:absolute;right:0;bottom:0;width:62%;height:100%;pointer-events:none}.bd{padding:10px 12px;flex:1}.nm{font-weight:600;margin-bottom:6px}
+.r{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}.r span:first-child{color:var(--mu)}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.Open{background:#dff3e5;color:#1b7a3d}.Soon{background:#dcebfa;color:#1c5fa8}.Closing{background:#fde4e1;color:#b42318}.Closed{background:#e9e8e3;color:#555}.TBC{background:#fdf0d5;color:#9a5b00}
+.rg{font-size:12px;color:var(--mu);padding:2px 0 4px}details{font-size:12px;color:var(--mu)}summary{cursor:pointer}details label{display:flex;justify-content:space-between;align-items:center;margin-top:4px}details input{font:inherit;padding:3px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx)}
+.tot{font-weight:700;color:var(--ac)}
+.ln{display:flex;gap:6px;padding:0 12px 12px;flex-wrap:wrap}
+.ln a{font-size:12px;text-decoration:none;color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:4px 10px}
+.ln a.p{background:var(--ac);border-color:var(--ac);color:#fff}
+footer{margin-top:18px;color:var(--mu);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>2027 Half Marathon Tracker</h1>
+<p class="sub">Pick where you fly from, shortlist races, then jump to the official page.</p>
+<div class="warn">Dates, fees and start times are <b>estimates based on each race's usual timing</b>, not confirmed 2027 details. Weather is the typical climate for that month, not a forecast. Flight costs are a rough distance-based model. Registration dates are confirmed for only a few races so far. Always confirm on the official page and with the live-flights link.</div>
+<div class="bar">
+<input type="search" id="q" placeholder="Search race, city or country">
+<select id="orig"></select>
+<select id="rg"><option value="">All regions</option><option value="A">Asia</option><option value="E">Europe</option><option value="N">North America</option><option value="S">South America</option><option value="M">Middle East</option><option value="F">Africa</option><option value="O">Oceania</option></select>
+<select id="mo"><option value="">All months</option></select>
+<select id="stf"><option value="">All reg. statuses</option><option value="Open">Open</option><option value="Soon">Opening soon</option><option value="Closing">Closing soon</option><option value="Closed">Closed</option><option value="TBC">TBC</option></select>
+<select id="so"><option value="date">Sort: race date</option><option value="total">Sort: cheapest trip</option><option value="flight">Sort: cheapest flight</option><option value="name">Sort: name</option></select>
+<label><input type="checkbox" id="sv"> Shortlist only</label>
+</div>
+<div id="cnt"></div>
+<div class="grid" id="g"></div>
+<footer>Trip total = estimated fee + estimated return flight (race day −1 to +1). Excludes hotel and visa. Rates: 1 USD ≈ RM 4.40, 1 EUR ≈ RM 5.10. Registration status uses dates you enter on each card (saved in your browser) or the few I confirmed; everything else shows TBC.</footer>
+</main>
+<script>
+const USD=4.4,EUR=5.1;
+const LBL={Open:"Open",Soon:"Opening soon",Closing:"Closing soon",Closed:"Closed",TBC:"TBC"};
+// Confirmed registration info (add more here): st overrides status when no dates are entered
+const REG={
+"Great North Run":{st:"Soon",note:"1st ballot closed 20 Sep 2026; 2nd ballot Jan 2027 (listed fee about £70)"},
+"Tata Mumbai Marathon (Half)":{st:"Closed",o:"2026-08-04",note:"Opened 4 Aug 2026. Marathon entry closed 5 Nov 2026; the half-marathon closing date wasn't shown, so confirm. Virtual entry runs to 8 Jan 2027"},
+"Great Wall Marathon (Half)":{st:"Open",c:"2027-04-15",note:"Register by 15 Apr 2027. Late entry fee applies after 1–15 Mar 2027 (pages differ)"},
+"Doha Half":{st:"Open",note:"Qatar Olympic Committee half marathon 2027 registration opened late Nov 2026; confirm race date and deadline"},
+"Angkor Wat Half":{st:"TBC",note:"2026 edition ran 6 Dec 2026; 2027 date and registration not announced yet"}};
+let ur={};try{ur=JSON.parse(localStorage.getItem("hm27reg")||"{}")}catch(e){}
+let openN="";
+const TD=new Date();TD.setHours(0,0,0,0);
+function regOf(r){const u=ur[r.name]||{},o=u.o?new Date(u.o+"T00:00:00"):null,c=u.c?new Date(u.c+"T00:00:00"):null;
+ if(o&&c){const st=TD<o?"Soon":TD>c?"Closed":(c-TD)/864e5<=14?"Closing":"Open";return{st,txt:"Opens "+u.o+" · closes "+u.c}}
+ const s=REG[r.name];if(!s)return{st:"TBC",txt:"Dates not confirmed. See official page."};
+ let st=s.st;if(s.c){const c=new Date(s.c+"T00:00:00");if(TD>c)st="Closed";else if((c-TD)/864e5<=14)st="Closing"}
+ return{st,txt:s.note}}
+const ORIG="Kuala Lumpur,3.14,101.69|Singapore,1.35,103.82|Bangkok,13.75,100.5|Jakarta,-6.2,106.85|Bali (Denpasar),-8.75,115.17|Manila,14.6,120.98|Hong Kong,22.32,114.17|Tokyo,35.68,139.65|Seoul,37.57,126.98|Delhi,28.61,77.21|Dubai,25.2,55.27|Sydney,-33.87,151.21|London,51.51,-0.13|Paris,48.86,2.35|New York,40.71,-74|Los Angeles,34.05,-118.24|Toronto,43.65,-79.38|Johannesburg,-26.2,28.05|Sao Paulo,-23.55,-46.63";
+// name|city|country|cc|date|feeUSD|flagOff|lat|lon|region|tempLowC|tempHighC|scene
+const DATA=`Houston Half|Houston|United States|US|2027-01-17|110|07:00|29.76|-95.37|N|7|17|c
+Tata Mumbai Marathon (Half)|Mumbai|India|IN|2027-01-17|55|05:45|19.08|72.88|A|19|31|s
+Muscat Half|Muscat|Oman|OM|2027-01-15|45|06:30|23.59|58.41|M|18|26|s
+Egmond Half Marathon|Egmond aan Zee|Netherlands|NL|2027-01-10|45|12:30|52.62|4.63|E|0|6|s
+Miami Half|Miami|United States|US|2027-01-31|120|06:00|25.76|-80.19|N|16|25|s
+Marugame Half|Marugame|Japan|JP|2027-02-07|40|10:00|34.29|133.8|A|2|11|c
+Barcelona Half|Barcelona|Spain|ES|2027-02-14|50|08:30|41.39|2.17|E|7|15|s
+Brighton Half|Brighton|United Kingdom|GB|2027-02-28|50|09:30|50.82|-0.14|E|3|9|s
+Disney Princess Half|Orlando|United States|US|2027-02-21|230|05:30|28.38|-81.56|N|12|24|c
+Ras Al Khaimah Half|Ras Al Khaimah|UAE|AE|2027-02-20|95|TBC|25.79|55.94|M|15|25|d
+Taj Mahal Half Marathon|Agra|India|IN|2027-02-21|60|TBC|27.18|78.04|A|10|26|t
+Austin Half|Austin|United States|US|2027-02-14|120|07:00|30.27|-97.74|N|6|19|c
+Rock n Roll New Orleans Half|New Orleans|United States|US|2027-02-07|130|07:00|29.95|-90.07|N|8|18|c
+Paris Half (Semi de Paris)|Paris|France|FR|2027-03-07|60|08:30|48.86|2.35|E|4|11|c
+Bath Half|Bath|United Kingdom|GB|2027-03-14|55|11:00|51.38|-2.36|E|3|11|c
+Rome-Ostia Half|Rome|Italy|IT|2027-03-14|45|09:30|41.9|12.5|E|6|15|t
+City-Pier-City Half|The Hague|Netherlands|NL|2027-03-14|45|13:00|52.08|4.31|E|2|9|s
+Tokyo Legacy Half|Tokyo|Japan|JP|2027-03-21|80|08:30|35.68|139.65|A|6|15|c
+Lisbon Half|Lisbon|Portugal|PT|2027-03-21|35|10:00|38.72|-9.14|E|10|17|s
+United Airlines NYC Half|New York|United States|US|2027-03-21|110|07:30|40.71|-74|N|1|9|c
+Berlin Half|Berlin|Germany|DE|2027-03-28|70|10:00|52.52|13.4|E|3|11|c
+Budapest Half|Budapest|Hungary|HU|2027-03-28|50|09:00|47.5|19.04|E|3|12|c
+Prague Half|Prague|Czechia|CZ|2027-04-03|60|TBC|50.08|14.44|E|3|11|c
+Beijing Half|Beijing|China|CN|2027-04-11|40|07:30|39.9|116.4|A|7|19|c
+Madrid Half|Madrid|Spain|ES|2027-04-18|50|08:30|40.42|-3.7|E|8|19|c
+Istanbul Half|Istanbul|Turkey|TR|2027-04-11|40|09:00|41.01|28.98|M|8|16|t
+Two Oceans Half|Cape Town|South Africa|ZA|2027-03-27|55|06:30|-33.92|18.42|F|16|26|s
+Rock n Roll Nashville Half|Nashville|United States|US|2027-04-24|130|07:00|36.16|-86.78|N|11|23|c
+London Landmarks Half|London|United Kingdom|GB|2027-04-04|60|09:00|51.51|-0.13|E|5|13|c
+Cherry Blossom Half Kawazu|Kawazu|Japan|JP|2027-02-14|45|TBC|34.82|138.99|A|3|11|s
+Ottawa Half|Ottawa|Canada|CA|2027-05-30|80|07:00|45.42|-75.7|N|12|23|c
+Great Wall Marathon (Half)|Tianjin|China|CN|2027-05-15|150|07:30|40.2|117.4|A|12|24|m
+Brooklyn Half|New York|United States|US|2027-05-15|100|07:00|40.65|-73.95|N|11|21|c
+Gothenburg Half (Goteborgsvarvet)|Gothenburg|Sweden|SE|2027-05-15|85|13:00|57.71|11.97|E|7|16|s
+Edinburgh Half|Edinburgh|United Kingdom|GB|2027-05-30|60|09:00|55.95|-3.19|E|8|16|c
+Vancouver Half|Vancouver|Canada|CA|2027-05-02|85|07:30|49.28|-123.12|N|6|14|m
+Copenhagen Half|Copenhagen|Denmark|DK|2027-09-19|75|TBC|55.68|12.57|E|8|15|s
+Kigali Peace Half|Kigali|Rwanda|RW|2027-06-06|40|07:00|-1.95|30.06|F|15|26|m
+Reykjavik Half|Reykjavik|Iceland|IS|2027-08-21|65|08:40|64.15|-21.94|E|8|14|s
+Stockholm Half|Stockholm|Sweden|SE|2027-09-18|85|TBC|59.33|18.07|E|7|14|s
+Rock n Roll San Diego Half|San Diego|United States|US|2027-06-06|130|06:00|32.72|-117.16|N|16|22|s
+Rock n Roll Seattle Half|Seattle|United States|US|2027-06-13|130|07:00|47.61|-122.33|N|12|21|m
+Midnight Sun Half Tromso|Tromso|Norway|NO|2027-06-19|90|TBC|69.65|18.96|E|7|14|m
+Gold Coast Half|Gold Coast|Australia|AU|2027-07-04|80|06:00|-28|153.43|O|11|21|s
+Bogota Half|Bogota|Colombia|CO|2027-07-25|35|06:00|4.71|-74.07|S|9|19|m
+Sapporo Half|Sapporo|Japan|JP|2027-08-29|50|TBC|43.06|141.35|A|17|26|c
+Rio de Janeiro Half|Rio de Janeiro|Brazil|BR|2027-08-15|45|06:00|-22.91|-43.17|S|18|26|s
+Mexico City Half|Mexico City|Mexico|MX|2027-08-22|45|06:30|19.43|-99.13|N|12|23|c
+Buenos Aires Half|Buenos Aires|Argentina|AR|2027-08-22|40|08:00|-34.6|-58.38|S|8|16|c
+Ladakh Half|Leh|India|IN|2027-09-12|70|06:30|34.15|77.58|A|5|19|m
+Great North Run|Newcastle|United Kingdom|GB|2027-09-12|90|10:45|54.98|-1.62|E|10|17|c
+Sydney Running Festival Half|Sydney|Australia|AU|2027-09-19|90|TBC|-33.87|151.21|O|11|21|s
+Montreal Rock n Roll Half|Montreal|Canada|CA|2027-09-19|90|08:00|45.5|-73.57|N|9|19|c
+Petra Desert Half|Petra|Jordan|JO|2027-09-04|110|TBC|30.33|35.44|M|19|33|d
+Bali Half|Gianyar|Indonesia|ID|2027-09-12|50|04:30|-8.54|115.32|A|22|31|s
+Kuala Lumpur Standard Chartered Half|Kuala Lumpur|Malaysia|MY|2027-10-03|45|05:00|3.14|101.69|A|24|32|c
+Berlin Marathon Weekend Half|Berlin|Germany|DE|2027-09-26|60|TBC|52.52|13.4|E|9|17|c
+Delhi Half|New Delhi|India|IN|2027-10-17|45|05:30|28.61|77.21|A|19|32|t
+Valencia Half|Valencia|Spain|ES|2027-10-24|45|08:15|39.47|-0.38|E|13|22|s
+Shanghai Half|Shanghai|China|CN|2027-10-31|45|07:30|31.23|121.47|A|14|22|c
+Cardiff Half|Cardiff|United Kingdom|GB|2027-10-03|50|09:30|51.48|-3.18|E|10|16|c
+Melbourne Half|Melbourne|Australia|AU|2027-10-10|90|07:00|-37.81|144.96|O|9|19|c
+Toronto Waterfront Half|Toronto|Canada|CA|2027-10-17|90|08:00|43.65|-79.38|N|7|15|c
+BAA Half Boston|Boston|United States|US|2027-10-10|110|07:00|42.36|-71.06|N|9|17|c
+Penang Bridge Half|Penang|Malaysia|MY|2027-11-21|45|04:30|5.41|100.33|A|25|32|s
+Philadelphia Half|Philadelphia|United States|US|2027-11-21|110|07:00|39.95|-75.17|N|3|11|c
+Rock n Roll Las Vegas Half|Las Vegas|United States|US|2027-11-14|140|TBC|36.17|-115.14|N|7|19|d
+Big Sur Half|Monterey|United States|US|2027-11-21|110|TBC|36.6|-121.89|N|7|17|s
+Disney Wine and Dine Half|Orlando|United States|US|2027-11-07|230|TBC|28.38|-81.56|N|17|27|c
+Singapore Half (SCSM)|Singapore|Singapore|SG|2027-12-05|70|05:00|1.35|103.82|A|24|31|c
+Angkor Wat Half|Siem Reap|Cambodia|KH|2027-12-05|85|05:30|13.36|103.86|A|21|31|t
+Hanoi Heritage Half|Hanoi|Vietnam|VN|2027-10-24|50|TBC|21.03|105.85|A|21|29|c
+Phuket Half|Phuket|Thailand|TH|2027-06-13|50|TBC|7.88|98.39|A|25|31|s
+Chiang Mai Half|Chiang Mai|Thailand|TH|2027-11-28|45|TBC|18.79|98.98|A|16|30|m
+Hong Kong Half|Hong Kong|Hong Kong|HK|2027-02-21|65|TBC|22.32|114.17|A|14|20|c
+Seoul Half|Seoul|South Korea|KR|2027-04-18|50|TBC|37.57|126.98|A|7|18|c
+Jeju Half|Jeju|South Korea|KR|2027-10-24|50|TBC|33.5|126.53|A|12|20|s
+Osaka Half|Osaka|Japan|JP|2027-11-07|50|TBC|34.69|135.5|A|12|21|c
+Kyoto Half|Kyoto|Japan|JP|2027-02-14|55|TBC|35.01|135.77|A|2|10|t
+Auckland Half|Auckland|New Zealand|NZ|2027-10-31|80|07:00|-36.85|174.76|O|12|19|s
+Queenstown Half|Queenstown|New Zealand|NZ|2027-11-14|90|TBC|-45.03|168.66|O|7|17|m
+Dubai Half|Dubai|UAE|AE|2027-01-29|70|TBC|25.2|55.27|M|15|25|d
+Abu Dhabi Half|Abu Dhabi|UAE|AE|2027-12-04|75|TBC|24.45|54.38|M|18|28|d
+Doha Half|Doha|Qatar|QA|2027-02-26|60|TBC|25.29|51.53|M|15|24|d
+Tel Aviv Half|Tel Aviv|Israel|IL|2027-02-26|70|TBC|32.09|34.78|M|11|20|s
+Marrakech Half|Marrakech|Morocco|MA|2027-01-24|50|TBC|31.63|-8|F|6|18|d
+Nairobi Half|Nairobi|Kenya|KE|2027-10-31|40|TBC|-1.29|36.82|F|14|26|m
+Zanzibar Half|Zanzibar|Tanzania|TZ|2027-07-04|60|TBC|-6.16|39.2|F|20|29|s
+Luxor Half|Luxor|Egypt|EG|2027-01-15|50|TBC|25.69|32.64|F|7|23|t
+Santiago Half|Santiago|Chile|CL|2027-04-18|45|TBC|-33.45|-70.67|S|8|22|m
+Lima Half|Lima|Peru|PE|2027-05-16|45|TBC|-12.05|-77.04|S|16|23|s
+Cusco Inca Half|Cusco|Peru|PE|2027-06-27|70|TBC|-13.53|-71.97|S|0|19|m
+Honolulu Half|Honolulu|United States|US|2027-12-12|110|TBC|21.31|-157.86|N|21|28|s
+Chicago Half|Chicago|United States|US|2027-09-12|110|TBC|41.88|-87.63|N|14|25|c
+San Francisco Half|San Francisco|United States|US|2027-07-25|120|TBC|37.77|-122.42|N|13|21|s
+Savannah Half|Savannah|United States|US|2027-11-06|120|TBC|32.08|-81.09|N|10|22|c
+Dublin Half|Dublin|Ireland|IE|2027-03-07|50|TBC|53.35|-6.26|E|4|10|c
+Vienna Half|Vienna|Austria|AT|2027-04-25|60|TBC|48.21|16.37|E|7|17|c
+Zurich Half|Zurich|Switzerland|CH|2027-04-25|75|TBC|47.38|8.54|E|6|16|m
+Athens Half|Athens|Greece|GR|2027-11-07|50|TBC|37.98|23.73|E|13|20|t
+Warsaw Half|Warsaw|Poland|PL|2027-03-28|40|TBC|52.23|21.01|E|2|10|c
+Krakow Half|Krakow|Poland|PL|2027-04-25|40|TBC|50.06|19.94|E|5|16|c
+Riga Half|Riga|Latvia|LV|2027-05-16|45|TBC|56.95|24.11|E|6|14|c
+Tallinn Half|Tallinn|Estonia|EE|2027-09-12|50|TBC|59.44|24.75|E|9|17|s
+Helsinki Half|Helsinki|Finland|FI|2027-05-22|70|TBC|60.17|24.94|E|6|14|s
+Tbilisi Half|Tbilisi|Georgia|GE|2027-10-10|35|TBC|41.72|44.79|A|9|20|m
+Almaty Half|Almaty|Kazakhstan|KZ|2027-04-25|35|TBC|43.24|76.89|A|6|18|m
+Colombo Half|Colombo|Sri Lanka|LK|2027-09-05|35|TBC|6.93|79.86|A|25|30|s
+Kathmandu Half|Kathmandu|Nepal|NP|2027-05-29|40|TBC|27.72|85.32|A|18|28|m
+Taipei Half|Taipei|Taiwan|TW|2027-12-12|50|TBC|25.03|121.57|A|15|21|c
+Manila Half|Manila|Philippines|PH|2027-11-14|45|TBC|14.6|120.98|A|24|31|c`;
+const SC={c:'<rect x="8" y="40" width="14" height="40"/><rect x="26" y="22" width="16" height="58"/><rect x="46" y="46" width="12" height="34"/><rect x="62" y="30" width="18" height="50"/><rect x="84" y="50" width="14" height="30"/>',s:'<circle cx="78" cy="22" r="9"/><path d="M0 58Q12 50 25 58T50 58T75 58T100 58V80H0Z"/><path d="M0 69Q12 62 25 69T50 69T75 69T100 69V80H0Z"/>',m:'<path d="M0 80L25 32 42 56 62 18 100 80Z"/>',d:'<circle cx="78" cy="20" r="10"/><path d="M0 70Q25 44 50 68T100 62V80H0Z"/>',t:'<path d="M30 80V52Q50 18 70 52V80Z"/><rect x="20" y="38" width="4" height="42"/><rect x="76" y="38" width="4" height="42"/>'};
+const FLAG=c=>[...c].map(x=>String.fromCodePoint(127397+x.charCodeAt())).join("");
+const R=DATA.split("\n").map(l=>{const p=l.split("|");return{name:p[0],city:p[1],country:p[2],cc:p[3],date:p[4],fee:+p[5],flag:p[6],lat:+p[7],lon:+p[8],rg:p[9],lo:p[10],hi:p[11],ty:p[12]}});
+const O=ORIG.split("|").map(s=>{const p=s.split(",");return{n:p[0],lat:+p[1],lon:+p[2]}});
+const $=i=>document.getElementById(i);
+O.forEach((o,i)=>$("orig").add(new Option("Fly from "+o.n,i)));
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const fm=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const sh=(s,n)=>new Date(new Date(s+"T12:00:00Z").getTime()+n*864e5).toISOString().slice(0,10);
+const rm=n=>"RM "+(Math.round(n/10)*10).toLocaleString("en-MY");
+const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt())%360,7);
+const MN=[...new Set(R.map(r=>r.date.slice(0,7)))].sort();
+MN.forEach(m=>$("mo").add(new Option(new Date(m+"-01T12:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}),m)));
+let saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem("hm27")||"[]"))}catch(e){}
+function persist(){try{localStorage.setItem("hm27",JSON.stringify([...saved]))}catch(e){}}
+const WT={Orlando:"Orlando, Florida",Newcastle:"Newcastle upon Tyne",Bath:"Bath, Somerset",Monterey:"Monterey, California",Savannah:"Savannah, Georgia",Nashville:"Nashville, Tennessee",Austin:"Austin, Texas",Tianjin:"Great Wall of China",Agra:"Taj Mahal","Siem Reap":"Angkor Wat",Gianyar:"Gianyar Regency",Kawazu:"Kawazu, Shizuoka",Valencia:"Valencia",Brighton:"Brighton",Leh:"Leh",Petra:"Petra","The Hague":"The Hague"};
+const PH={};
+function photos(){document.querySelectorAll(".t[data-w]").forEach(t=>{const w=t.dataset.w;
+ if(PH[w]){t.style.backgroundImage="linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,.05) 60%),url("+PH[w]+")";t.style.backgroundSize="cover";t.style.backgroundPosition="center";t.classList.add("ph");return}
+ if(w in PH)return;PH[w]=null;
+ fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(w)).then(r=>r.json()).then(j=>{if(j.thumbnail){PH[w]=j.thumbnail.source;photos()}}).catch(()=>{})})}
+function render(){
+ const o=O[$("orig").value],q=$("q").value.toLowerCase(),rg=$("rg").value,mo=$("mo").value,sv=$("sv").checked;
+ R.forEach(r=>{const d=km(o.lat,o.lon,r.lat,r.lon);r.km=d;r.flightUSD=d<150?0:Math.min(130+0.085*d,1500);r.flight=r.flightUSD*USD;r.total=r.flight+r.fee*USD});
+ const k=$("so").value;
+ R.forEach(r=>r.reg=regOf(r));
+ const stf=$("stf").value;
+ const L=R.filter(r=>(!stf||r.reg.st===stf)&&(!q||(r.name+r.city+r.country).toLowerCase().includes(q))&&(!rg||r.rg===rg)&&(!mo||r.date.startsWith(mo))&&(!sv||saved.has(r.name)))
+  .sort((a,b)=>k==="name"?a.name.localeCompare(b.name):k==="date"?a.date.localeCompare(b.date):a[k]-b[k]);
+ $("cnt").textContent=L.length+" of "+R.length+" races · flights from "+o.n;
+ $("g").innerHTML=L.map(r=>{const h=hue(r.city),s=encodeURIComponent,
+  fl="https://www.google.com/travel/flights?q="+s(`Flights from ${o.n} to ${r.city} on ${sh(r.date,-1)} through ${sh(r.date,1)}`);
+  return`<div class="c"><div class="t" data-w="${WT[r.city]||r.city}" style="background:linear-gradient(135deg,hsl(${h},60%,38%),hsl(${(h+50)%360},65%,28%))"><svg class="sc" viewBox="0 0 100 80" preserveAspectRatio="xMaxYMax meet" fill="#fff" fill-opacity=".25">${SC[r.ty]||SC.c}</svg><span class="f">${FLAG(r.cc)}</span><button class="st" data-n="${r.name.replace(/"/g,"")}" title="Shortlist">${saved.has(r.name)?"★":"☆"}</button><b>${r.city}</b><span>${r.country}</span></div>
+  <div class="bd"><div class="nm">${r.name}</div>
+  <div class="r"><span>Race day (est.)</span><span>${fm(r.date)}</span></div>
+  <div class="r"><span>Registration</span><span class="b ${r.reg.st}">${LBL[r.reg.st]}</span></div><div class="rg">${r.reg.txt}</div>
+  <div class="r"><span>Weather (typical)</span><span>~${r.lo}–${r.hi}°C</span></div>
+  <div class="r"><span>Flag-off</span><span>${r.flag==="TBC"?"TBC":"~"+r.flag}</span></div>
+  <div class="r"><span>Foreigner fee</span><span>~${rm(r.fee*USD)} · €${Math.round(r.fee*USD/EUR)}</span></div>
+  <div class="r"><span>Return flight</span><span>${r.flightUSD?"~"+rm(r.flight):"local"}</span></div>
+  <div class="r"><span>Trip total</span><span class="tot">${rm(r.total)}</span></div><details ${openN===r.name?"open":""}><summary>Enter registration dates</summary><label>Opens <input type="date" data-n="${r.name}" data-k="o" value="${(ur[r.name]||{}).o||""}"></label><label>Closes <input type="date" data-n="${r.name}" data-k="c" value="${(ur[r.name]||{}).c||""}"></label></details></div>
+  <div class="ln"><a class="p" target="_blank" rel="noopener" href="https://www.google.com/search?q=${s(r.name+" 2027 official website registration")}">Official page</a><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${s(r.city+" "+r.country+" half marathon")}">Photos</a><a target="_blank" rel="noopener" href="${fl}">Live flights</a></div></div>`}).join("")||'<p style="color:var(--mu)">No races match.</p>';
+ photos()}
+$("g").onchange=e=>{const t=e.target;if(!t.dataset.k)return;(ur[t.dataset.n]=ur[t.dataset.n]||{})[t.dataset.k]=t.value;openN=t.dataset.n;try{localStorage.setItem("hm27reg",JSON.stringify(ur))}catch(x){}render()};
+$("g").onclick=e=>{const b=e.target.closest(".st");if(!b)return;const n=b.dataset.n;saved.has(n)?saved.delete(n):saved.add(n);persist();render()};
+["q","stf","orig","rg","mo","so","sv"].forEach(i=>$(i).oninput=render);
+render();
+</script>
+</body>
+</html>
